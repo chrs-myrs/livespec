@@ -34,6 +34,14 @@ entries:
     severity: low
     status: open
     date: 2026-09-15
+  - id: GAP-009
+    summary: Most skills, the root docs and the registry files have no governing spec
+    severity: low
+    status: open
+  - id: GAP-010
+    summary: project.yaml carries settings nothing reads
+    severity: low
+    status: open
 ---
 
 # Gap Registry
@@ -148,3 +156,19 @@ two major versions earlier, and specs lost in the v5 cleanup while others still
 linked to them. Each now passes when copied into its own repository and
 validated there, which is the check that would catch the next drift; it is run
 by hand only.
+
+## GAP-009: Most skills, the root docs and the registry files have no governing spec
+
+**Severity**: low
+**Status**: open
+**Recorded**: 2026-10-26 by gj1f8b at `222ee61`
+
+validate-coverage.sh --which exits 1 for most skills (skills/audit, skills/design and the rest of skills/*/SKILL.md), for README.md, CHANGELOG.md and LICENSE, and for the registry files other than registries/proposals.md (checked at dcac6bf). The constitution requires a spec for every deliverable, README and CHANGELOG named explicitly. Session gj1f8b gave skills/init/SKILL.md a spec (specs/artifacts/skills/init.spec.md, opening specs/artifacts/skills/) and brought proposals.md under registry-specs.spec.md, so the pattern for the rest exists. Coverage is reported, not enforced, so nothing fails today.
+
+## GAP-010: project.yaml carries settings nothing reads
+
+**Severity**: low
+**Status**: open
+**Recorded**: 2026-10-26 by gj1f8b at `222ee61`
+
+LiveSpec's project.yaml carries livespec.methodology.spec_first, livespec.taxonomy.domain, workspace_scope and specs_boundary, agent.coverage_target and agent.verification_mode, but nothing in skills/, agents/, scripts/ or commands/ reads them (checked at dcac6bf). Session gj1f8b merged the project-config specs and listed in specs/features/project-config.spec.md only the settings LiveSpec reads (context_compression, tdd, context_budget), so these keys are now undocumented as well as unread. A reader of project.yaml would assume they have an effect.
