@@ -18,6 +18,10 @@ See `/livespec:upgrade` for AI-assisted upgrade process.
 
 ## [Unreleased]
 
+---
+
+## [5.14.0] - 2026-12-03
+
 ### Changed
 
 - **Registry entries suit parallel branches** ⚠️ MEDIUM impact once you upgrade: sequential IDs collided when two branches each added an entry before either merged, `last_reviewed` moved on every add or remove so staleness measured activity rather than review, and `accepted` carried no reason anyone could re-test. Writers now generate `PREFIX-` plus three random Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`) and insert entries in ID order; existing all-digit IDs stay valid and nothing is migrated. `status` is `open` (a fix is expected) or `accepted` (no fix is planned, set by a person, with a one-line `accepted_reason`); decisions are always `accepted` and need no reason. The change that makes an entry untrue removes it and names it; a ticket reference no longer removes an entry. `last_reviewed` moves only on a full review of every entry. The health report now grades `last_reviewed` at 60 and 90 days and no longer counts entries that "should have graduated". Recorded as DEC-R7W
