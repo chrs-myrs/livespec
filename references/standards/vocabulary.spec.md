@@ -178,7 +178,8 @@ Registries track accepted current state — not desired state (specs) or actiona
 | Field | Values | Description |
 |-------|--------|-------------|
 | severity | `critical`, `high`, `medium`, `low`, `n/a` | How significant this known tension is (`n/a` for decisions) |
-| status | `open`, `accepted` | Current state (`accepted` for decisions; resolved entries are removed, not marked) |
+| status | `open`, `accepted` | `open`: a fix is expected; `accepted`: no fix is planned (decisions always). Resolved entries are removed, not marked |
+| accepted_reason | one line | Why no fix is planned; required on an `accepted` entry other than a decision |
 
 ### Type-Specific Fields
 

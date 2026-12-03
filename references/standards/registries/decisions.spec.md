@@ -28,7 +28,7 @@ type: decisions
 schema_version: 2
 last_reviewed: YYYY-MM-DD
 entries:
-  - id: DEC-001
+  - id: DEC-4RW
     summary: One-line description of the decision
     severity: n/a
     status: accepted
@@ -40,7 +40,7 @@ entries:
 - [!] Markdown body provides detail per entry
 
 ```markdown
-## DEC-001: Descriptive title
+## DEC-4RW: Descriptive title
 
 **Context**: What forced the decision, what constraints applied.
 **Alternatives considered**: Each rejected option and why it lost.
@@ -50,14 +50,15 @@ entries:
 
 - [!] Entry fields are constrained
   - `severity`: `n/a` (decisions are not ranked by severity)
-  - `status`: `accepted` (reversed decisions are removed, not marked)
+  - `status`: always `accepted`, with no `accepted_reason`: the body holds the reasoning (reversed decisions are removed, not marked)
   - `date`: ISO date the decision was made
   - `alternatives_considered`: array of rejected options
-  - `id`: DEC-NNN (sequence never reused)
+  - `id`: `DEC-` plus three or more Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`), generated at random, unique among live entries; existing all-digit IDs remain valid
 
 ## Validation
 
 - [ ] Every entry records a made decision, not a proposal
 - [ ] Every entry carries rationale and rejected alternatives
 - [ ] Frontmatter entries array matches markdown detail sections
+- [ ] IDs are unique among live entries
 - [ ] All required fields present (id, summary, status, date, alternatives_considered)

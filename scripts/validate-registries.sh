@@ -50,6 +50,40 @@ prefix_for() {
     esac
 }
 
+# ID, uniqueness and status rules bind a project once its accepted version
+# (project.yaml livespec.version) reaches this release; earlier or absent
+# versions are checked as before (registry-specs.spec.md).
+GATE_VERSION="5.14.0"
+# Letters spelled out: bracket ranges follow the locale in some shells and tools.
+UPPER='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+CROCKFORD='0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+ID_RE="^[$UPPER]+-[$CROCKFORD]{3,}\$"
+
+# Accepted version from project.yaml's livespec block; empty when absent.
+accepted_version() {
+    [[ -f project.yaml ]] || return 0
+    awk '/^livespec:/ {f=1; next}
+         f && /^[^[:space:]#]/ {f=0}
+         f && /^[[:space:]]+version:/ {sub(/^[[:space:]]+version:[[:space:]]*/, ""); sub(/[[:space:]]*#.*/, "");
+                                     gsub(/["'"'"']/, ""); print; exit}' project.yaml
+}
+
+# True when dotted version $1 >= $2; anything unparsable counts as lower.
+version_ge() {
+    [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]] || return 1
+    local a=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}") i
+    [[ "$2" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]] || return 1
+    local b=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
+    for i in 0 1 2; do
+        (( 10#${a[i]} > 10#${b[i]} )) && return 0
+        (( 10#${a[i]} < 10#${b[i]} )) && return 1
+    done
+    return 0
+}
+
+GATED=false
+version_ge "$(accepted_version)" "$GATE_VERSION" && GATED=true
+
 # Work-item verbs that signal a ticket, not a state observation
 WORKITEM_RE='^(implement|fix|add|refactor|resolve|try|migrate|patch|create|build|update|remove) '
 
@@ -139,21 +173,64 @@ for f in "$REG_DIR"/*.md; do
         fi
     fi
 
-    # Entry IDs from frontmatter index
-    fm_ids=$(grep -oE '^[[:space:]]*- id: *[A-Z]+-[0-9]+' <<<"$fm" | sed -E 's/.*id: *//' | sort)
-    # Section IDs from body ('## PREFIX-NNN: ...')
-    body_ids=$(grep -oE '^## *[A-Z]+-[0-9]+' <<<"$body" | sed -E 's/^## *//' | sort)
+    if $GATED; then
+        # Whole tokens, so a malformed ID is reported rather than skipped or truncated
+        all_fm_ids=$(grep -E '^[[:space:]]*- id:' <<<"$fm" | sed -E 's/^[[:space:]]*- id:[[:space:]]*//; s/[[:space:]#].*//; s/["'"'"']//g' | LC_ALL=C sort)
+        # Section headings of the form '## TOKEN: title' whose token holds a hyphen
+        all_body_ids=$(grep -E '^## *[^ :]+-[^ :]*:' <<<"$body" | sed -E 's/^## *//; s/:.*//' | LC_ALL=C sort)
+
+        while read -r id; do
+            [[ -z "$id" ]] && continue
+            [[ "$id" =~ $ID_RE ]] || error invalid-id "$f" "$id" \
+                "$base: entry id '$id' is not a prefix plus three or more Crockford base-32 characters"
+        done < <(printf '%s\n%s\n' "$all_fm_ids" "$all_body_ids" | LC_ALL=C sort -u)
+
+        dups=$( { uniq -d <<<"$all_fm_ids"; uniq -d <<<"$all_body_ids"; } | grep -v '^$' | LC_ALL=C sort -u || true)
+        [[ -n "$dups" ]] && error_each duplicate-id "$f" "$dups" \
+            "$base: entry ids used more than once: $(echo $dups)"
+
+        fm_ids=$(LC_ALL=C sort -u <<<"$all_fm_ids")
+        body_ids=$(LC_ALL=C sort -u <<<"$all_body_ids")
+
+        # Status and accepted_reason per index entry
+        while IFS=$'\t' read -r id status reason; do
+            [[ -z "$id" ]] && continue
+            case "$status" in
+                open) ;;
+                accepted)
+                    [[ "$type" != "decisions" && -z "$reason" ]] && error missing-accepted-reason "$f" "$id" \
+                        "$base: entry '$id' is accepted without an accepted_reason" ;;
+                "") error invalid-status "$f" "$id" "$base: entry '$id' has no status (open or accepted)" ;;
+                *)  error invalid-status "$f" "$id" "$base: entry '$id' has status '$status' (open or accepted only)" ;;
+            esac
+        done < <(awk 'function flush() { if (id != "") print id "\t" st "\t" rs }
+                      function val(s) { sub(/^[^:]*:[[:space:]]*/, "", s); sub(/[[:space:]]+#.*/, "", s);
+                                        gsub(/["'"'"']/, "", s); sub(/[[:space:]]+$/, "", s); return s }
+                      /^[[:space:]]*- id:/ { flush(); id = val($0); sub(/[[:space:]].*/, "", id); st = ""; rs = ""; next }
+                      /^[^[:space:]]/ { flush(); id = ""; next }
+                      id != "" && /^[[:space:]]+status:/ { st = val($0); next }
+                      id != "" && /^[[:space:]]+accepted_reason:/ { rs = val($0); next }
+                      END { flush() }' <<<"$fm")
+    else
+        # Entry IDs from frontmatter index
+        fm_ids=$(grep -oE '^[[:space:]]*- id: *[A-Z]+-[0-9]+' <<<"$fm" | sed -E 's/.*id: *//' | sort)
+        # Section IDs from body ('## PREFIX-NNN: ...')
+        body_ids=$(grep -oE '^## *[A-Z]+-[0-9]+' <<<"$body" | sed -E 's/^## *//' | sort)
+    fi
 
     # Prefix correctness (frontmatter)
     while read -r id; do
         [[ -z "$id" ]] && continue
+        $GATED && ! [[ "$id" =~ $ID_RE ]] && continue   # already reported as invalid-id
         [[ "$id" == "$expected_prefix"-* ]] || error wrong-prefix "$f" "$id" "$base: entry '$id' has wrong prefix (expected $expected_prefix-)"
     done <<<"$fm_ids"
 
     # Index <-> body sync
     if [[ "$fm_ids" != "$body_ids" ]]; then
-        only_fm=$(comm -23 <(echo "$fm_ids") <(echo "$body_ids") | grep -v '^$' || true)
-        only_body=$(comm -13 <(echo "$fm_ids") <(echo "$body_ids") | grep -v '^$' || true)
+        # Gated lists are sorted bytewise, so compare them bytewise too
+        cmp_locale=""; $GATED && cmp_locale="C"
+        only_fm=$(LC_ALL=${cmp_locale:-${LC_ALL:-}} comm -23 <(echo "$fm_ids") <(echo "$body_ids") | grep -v '^$' || true)
+        only_body=$(LC_ALL=${cmp_locale:-${LC_ALL:-}} comm -13 <(echo "$fm_ids") <(echo "$body_ids") | grep -v '^$' || true)
         [[ -n "$only_fm" ]] && error_each index-without-body "$f" "$only_fm" \
             "$base: entries in index without a body section: $(echo $only_fm)"
         [[ -n "$only_body" ]] && error_each body-without-index "$f" "$only_body" \

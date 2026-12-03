@@ -73,10 +73,7 @@ Related files may share one spec (e.g. `specs/features/documentation.spec.md` fo
 
 ### No Exceptions
 
-- "This is obvious" → Still permanent → Needs spec
-- "Lock files are auto-generated" → Covered by project-config.spec.md
-- "Just infrastructure" → If permanent, needs spec
-- "Everyone knows what [X] is" → Your requirements may differ → Needs spec
+- "Obvious", "auto-generated" or "just infrastructure" files are still permanent → need a spec
 
 ### PURPOSE.md Boundary Enforcement
 
@@ -125,9 +122,7 @@ The one agents get wrong most often: **agent-agnostic applies to the PROJECT, no
 ### 1. Specs Before Implementation
 - Every deliverable requires specification before implementation (ALWAYS)
 - AI agents check for spec existence and guide to DESIGN mode if missing
-- Applies to ALL deliverables (code, skills, commands, agents, documentation, configs)
-- Even "obvious" deliverables need specs (CHANGELOG mistake demonstrates this)
-- Familiarity doesn't excuse skipping specification
+- Applies to ALL deliverables, even "obvious" ones
 - Every behavior has validation criteria and failure mode defined
 
 ### 2. MSL Minimalism
@@ -468,7 +463,7 @@ When renaming or moving prompts/specs, use systematic checklist:
 - Frontmatter compliance: `scripts/validate-frontmatter.sh [--verbose] [--strict] [path]` (scans `specs/` by default)
 - Cross-reference integrity and traceability: `scripts/validate-crossrefs.sh [--verbose] [--strict] [--fix [--prune]] [path]` — targets resolve from the repository root, upward links reach PURPOSE.md (specs with `vendored-from` provenance are exempt), `supports:` mirrors them
 - Constraint integrity: `scripts/validate-constraints.sh [--verbose]` — every `/livespec:` command, `scripts/*.sh` reference (subfolders of `scripts/` included) and `routes-to:` target resolves; flags retired-layout references (`.livespec/`, `.livespec-version`); in the toolchain repo only, `ignored-shipped-file` errors on git-ignored shipped files
-- Registry integrity: `scripts/validate-registries.sh` — required registries present, entries well-formed, no work-item-style summaries, staleness flagged; `registries/proposals.md` and `registries/README.md` are not registries and raise no finding
+- Registry integrity: `scripts/validate-registries.sh` — required registries present, entries well-formed, no work-item-style summaries, staleness flagged; from `livespec.version` 5.14.0 on, also malformed or duplicate IDs, invalid `status`, missing `accepted_reason`; `registries/proposals.md` and `registries/README.md` are not registries and raise no finding
 - PURPOSE.md boundary: `scripts/validate-purpose.sh [path]` (defaults to `./PURPOSE.md`)
 - Spec coverage: `scripts/validate-coverage.sh` — which tracked files a spec's `specifies:` governs; reported, never enforced (exit 0). `--which <path>` names the governing spec (exit 1 when a spec is needed and none governs it)
 - Context currency: `scripts/validate-context.sh [--strict] [--json] | --stamp | --changed` — each generated context file current, stale or unstamped against the hash of its sources; warnings, errors under `--strict`
@@ -618,7 +613,7 @@ AGENTS.md provides 80% coverage. For deep detail, fetch these:
 
 **Guides:** `references/guides/msl-minimalism.md`, `frontmatter-relationships.md` (which link field to use), `terminology.md`, `context-positioning.md`, `progressive-disposability.md`.
 
-**Registries (accepted current state, tiered):** required `decisions.md` (`DEC-`), `debt.md` (`DEBT-`), `security.md` (`SEC-`); recommended `conflicts` (`CON-`), `gaps` (`GAP-`); optional `dependencies` (`DEP-`), `issues` (`ISSUE-`). Standards in `references/standards/registries/`; behaviour in `specs/features/registry-specs.spec.md`. `registries/decisions.md` DEC-002 to DEC-009 record the spec-checker design decisions. Registries record what is known true now, not desired state (specs) or work (tickets). `registries/proposals.md` is a staging file, not a registry: other tools write unverified entries (no ID, no status) that a session promotes to a registry or ticket, or drops, removing them either way.
+**Registries (accepted current state, tiered):** required `decisions.md` (`DEC-`), `debt.md` (`DEBT-`), `security.md` (`SEC-`); recommended `conflicts` (`CON-`), `gaps` (`GAP-`); optional `dependencies` (`DEP-`), `issues` (`ISSUE-`). Standards in `references/standards/registries/`; behaviour in `specs/features/registry-specs.spec.md`. IDs: prefix plus random Crockford base-32 (`DEBT-7QK`); `status` is `open` or `accepted` (set by a person, with `accepted_reason` except on decisions). The change that resolves an entry removes it; `last_reviewed` moves only on full review. `registries/decisions.md` DEC-002 to DEC-009 record the spec-checker design decisions, DEC-R7W the ID and lifecycle rules. Registries record what is known true now, not desired state (specs) or work (tickets). `registries/proposals.md` is a staging file, not a registry: other tools write unverified entries (no ID, no status) that a session promotes to a registry or ticket, or drops, removing them either way.
 
 **Behaviour specs:** `specs/features/project-config.spec.md` (settings LiveSpec reads, declared only in `project.yaml`, with defaults; `livespec.version` is the accepted version), `specs/features/context-generation.spec.md` (tree shape from the project's declaration), `specs/artifacts/skills/init.spec.md`, `specs/features/automation.spec.md`, `specs/artifacts/validators/*.spec.md` (one per validator, plus `setup-hooks`, `vendor-conventions`, `ci-validation`), `specs/artifacts/harness/{skill-routing,release-command}.spec.md`.
 
@@ -646,4 +641,4 @@ Besides the seven validators (Validation Workflow above):
 *For specialized contexts, see ctxt/ directory*
 *Generated from workspace specs*
 
-<!-- livespec-context-sources: sha256:375031d63176dba9f45458844839f128aebffc3f2d3be85f0fa90c8d0b4f84b9 n=99 -->
+<!-- livespec-context-sources: sha256:e0c5ac132bb5aa495f502cad5ea824c2d1dcde26298ac1195700f8541d1a35f3 n=99 -->

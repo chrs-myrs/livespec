@@ -110,6 +110,10 @@ gate CI on findings without parsing text. This is schema version 1.
 | | `index-without-body` | error | the entry id |
 | | `body-without-index` | error | the entry id |
 | | `work-item-summary` | warning | the entry id |
+| | `invalid-id` | error | the entry id as written |
+| | `duplicate-id` | error | the entry id |
+| | `invalid-status` | error | the entry id |
+| | `missing-accepted-reason` | error | the entry id |
 | `validate-purpose` | `frontmatter-present` | error | none |
 | | `too-long` | error | none |
 | | `near-limit` | warning | none |

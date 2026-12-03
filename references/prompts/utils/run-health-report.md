@@ -94,9 +94,11 @@ grep "last_reviewed:" registries/*.md
 - last_reviewed currency (stale registries = unreviewed tensions)
 
 **Status thresholds:**
-- GREEN: <5 active entries total, all reviewed within 30 days
-- YELLOW: 5-15 active entries, or last_reviewed >30 days
-- RED: >15 active entries, or last_reviewed >60 days, or entries that should have graduated to tickets
+- GREEN: <5 active entries total, all reviewed within 60 days
+- YELLOW: 5-15 active entries, or last_reviewed >60 days
+- RED: >15 active entries, or last_reviewed >90 days (the validator's stale warning)
+
+`last_reviewed` moves only on a full review of every entry, so its age measures review, not activity.
 
 ### Step 4: Measure Context Efficiency
 

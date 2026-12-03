@@ -58,6 +58,12 @@ entries:
     status: accepted
     date: 2026-09-30
     alternatives_considered: [derive-from-vendored-stamps, agents-md-footer]
+  - id: DEC-R7W
+    summary: Registry entries take random Crockford IDs, open or accepted status with a reason, and leave in the change that resolves them; the new checks bind from an accepted 5.14.0
+    severity: n/a
+    status: accepted
+    date: 2026-12-03
+    alternatives_considered: [keep-sequential-ids, rules-for-every-project-on-update, warn-until-accepted, explicit-strictness-setting]
 ---
 
 # Decision Registry
@@ -192,3 +198,19 @@ Tracks architecture and design decisions with rationale and rejected alternative
 **Consequence**: `init` writes a minimal `project.yaml` with `livespec.version`, and `upgrade` updates it only when the project accepts a version. Vendored stamps remain per-file provenance, and disagreement with `project.yaml` is reported.
 
 **Related**: specs/features/project-config.spec.md
+
+---
+
+## DEC-R7W: Registry IDs, status and removal for parallel work
+
+**Context**: TMP, with several engineers raising PRs in parallel, allocated the same sequential IDs on separate branches (DEBT-006 to DEBT-009 on its infrastructure repository). `last_reviewed` moved on every add or remove, so staleness measured activity rather than review. Statuses such as `resolved`, `closed` and `done` stayed in files, and `accepted` carried no reason that could be re-tested. Proposed by TMP over AMP and checked against this repository at d884e3d.
+
+**Alternatives considered**:
+- *Keep sequential IDs*: they collide whenever two branches add an entry before either merges.
+- *New checks for every project on plugin update*: `validate-registries.sh` is never vendored, so projects would meet new errors they never accepted, against No Action at a Distance.
+- *Warn until accepted*: two behaviours to specify and test, and warnings that no one is asked to act on.
+- *An explicit strictness setting*: a second acceptance signal beside `livespec.version`.
+
+**Consequence**: Writers generate `PREFIX-` plus three random Crockford base-32 characters and insert entries in byte-wise ID order; all-digit IDs stay valid and nothing is migrated. `status` is `open` or `accepted`, an accepted non-decision entry carries a one-line `accepted_reason`, and decisions are always accepted. The change that makes an entry untrue removes and names it; a ticket reference no longer removes it. `last_reviewed` moves only on a full review. `invalid-id`, `duplicate-id`, `invalid-status` and `missing-accepted-reason` apply once `project.yaml` `livespec.version` is 5.14.0 or later, so a minor release changes nothing for a project until it upgrades. Skelwick's registry writer keeps sequential IDs, and its collisions surface as `duplicate-id` on merge.
+
+**Related**: specs/features/registry-specs.spec.md, specs/artifacts/validators/validate-registries.spec.md, specs/features/project-config.spec.md

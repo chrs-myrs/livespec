@@ -10,14 +10,14 @@ governed-by:
 
 # Issue Registry Format
 
-Defines the format for issue entries in `registries/issues.md`. Issues track known problems accepted for now — what's broken but tolerated. **Optional registry** — create only when the project has no external ticketing platform; where a tracker exists, accepted-but-unworked problems graduate to tickets instead.
+Defines the format for issue entries in `registries/issues.md`. Issues track known problems accepted for now — what's broken but tolerated. **Optional registry** — create only when the project has no external ticketing platform; where a tracker exists, tolerated problems are tracked as tickets instead.
 
 ## Requirements
 
 - [!] Each issue entry is a state observation, not a bug report
   - Entry reads as: "X is a known limitation because..."
   - NOT: "fix X" or "X doesn't work"
-  - When an issue becomes actionable, it graduates to a ticket and the entry is removed
+  - When an issue becomes actionable, a ticket reference may be added; the entry is removed when the issue is fixed
 
 - [!] Registry file uses YAML frontmatter with entries index
 
@@ -28,7 +28,7 @@ type: issues
 schema_version: 2
 last_reviewed: YYYY-MM-DD
 entries:
-  - id: ISSUE-001
+  - id: ISSUE-5PZ
     summary: One-line description of accepted problem
     severity: high
     status: open
@@ -38,7 +38,7 @@ entries:
 - [!] Markdown body provides detail per entry
 
 ```markdown
-## ISSUE-001: Descriptive title
+## ISSUE-5PZ: Descriptive title
 
 **Context**: Why this problem is accepted for now, what evidence exists.
 **Category**: Process | Structure | Guidance | Tooling
@@ -46,12 +46,13 @@ entries:
 
 - [!] Entry fields are constrained
   - `severity`: critical, high, medium, low
-  - `status`: open (resolved entries are removed, not marked)
-  - `id`: ISSUE-NNN (sequence never reused)
+  - `status`: `open` (a fix is expected) or `accepted` (no fix is planned; a person sets it, with a one-line `accepted_reason`); resolved entries are removed, not marked
+  - `id`: `ISSUE-` plus three or more Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`), generated at random, unique among live entries; existing all-digit IDs remain valid
 
 ## Validation
 
 - [ ] Every entry reads as a state observation ("X is a known limitation because...")
 - [ ] No entry reads as a work item ("fix X", "resolve X")
 - [ ] Frontmatter entries array matches markdown detail sections
-- [ ] All required fields present (id, summary, severity, status)
+- [ ] IDs are unique among live entries
+- [ ] All required fields present (id, summary, severity, status), plus `accepted_reason` on an `accepted` entry

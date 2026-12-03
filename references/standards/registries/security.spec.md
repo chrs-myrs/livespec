@@ -28,7 +28,7 @@ type: security
 schema_version: 2
 last_reviewed: YYYY-MM-DD
 entries:
-  - id: SEC-001
+  - id: SEC-2HN
     summary: One-line description of the consideration or exposure
     severity: high
     status: open
@@ -39,7 +39,7 @@ entries:
 - [!] Markdown body provides detail per entry
 
 ```markdown
-## SEC-001: Descriptive title
+## SEC-2HN: Descriptive title
 
 **Context**: The consideration or exposure and why it is accepted for now.
 **Remediation**: Current mitigation and any planned closure.
@@ -48,12 +48,13 @@ entries:
 
 - [!] Entry fields are constrained
   - `severity`: critical, high, medium, low
-  - `status`: `open` (closed exposures are removed, not marked)
+  - `status`: `open` (a fix is expected) or `accepted` (no fix is planned; a person sets it, with a one-line `accepted_reason`); closed exposures are removed, not marked
   - `regulatory_context`: optional — present only where a regulatory or compliance tie applies (not baked into generic projects)
-  - `id`: SEC-NNN (sequence never reused)
+  - `id`: `SEC-` plus three or more Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`), generated at random, unique among live entries; existing all-digit IDs remain valid
 
 ## Validation
 
 - [ ] Every entry reads as an accepted consideration or known exposure, not a remediation task
 - [ ] Frontmatter entries array matches markdown detail sections
-- [ ] All required fields present (id, summary, severity, status)
+- [ ] IDs are unique among live entries
+- [ ] All required fields present (id, summary, severity, status), plus `accepted_reason` on an `accepted` entry

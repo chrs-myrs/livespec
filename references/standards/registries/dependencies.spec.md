@@ -29,7 +29,7 @@ type: dependencies
 schema_version: 2
 last_reviewed: YYYY-MM-DD
 entries:
-  - id: DEP-001
+  - id: DEP-6JD
     summary: One-line description of the temporal risk
     severity: high
     status: open
@@ -39,7 +39,7 @@ entries:
 - [!] Markdown body provides detail per entry
 
 ```markdown
-## DEP-001: Descriptive title
+## DEP-6JD: Descriptive title
 
 **Context**: The dependency and the nature of its temporal risk.
 **Timeline**: Sunset/EOL date, deprecation window, or drift measurement.
@@ -48,12 +48,13 @@ entries:
 
 - [!] Entry fields are constrained
   - `severity`: critical, high, medium, low
-  - `status`: `open` (retired risks are removed, not marked)
-  - `id`: DEP-NNN (sequence never reused)
+  - `status`: `open` (a fix is expected) or `accepted` (no fix is planned; a person sets it, with a one-line `accepted_reason`); retired risks are removed, not marked
+  - `id`: `DEP-` plus three or more Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`), generated at random, unique among live entries; existing all-digit IDs remain valid
 
 ## Validation
 
 - [ ] Every entry tracks temporal risk, not contract detail
 - [ ] No entry duplicates dependency interface details that belong in specs
 - [ ] Frontmatter entries array matches markdown detail sections
-- [ ] All required fields present (id, summary, severity, status)
+- [ ] IDs are unique among live entries
+- [ ] All required fields present (id, summary, severity, status), plus `accepted_reason` on an `accepted` entry

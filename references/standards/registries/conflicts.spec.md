@@ -28,7 +28,7 @@ type: conflicts
 schema_version: 2
 last_reviewed: YYYY-MM-DD
 entries:
-  - id: CON-001
+  - id: CON-9TB
     summary: One-line description of the contradiction
     severity: medium
     status: open
@@ -39,7 +39,7 @@ entries:
 - [!] Markdown body provides detail per entry
 
 ```markdown
-## CON-001: Descriptive title
+## CON-9TB: Descriptive title
 
 **Context**: What the contradiction is and how it was detected.
 **Conflicting sources**: The files or conventions that disagree.
@@ -48,13 +48,14 @@ entries:
 
 - [!] Entry fields are constrained
   - `severity`: critical, high, medium, low
-  - `status`: `open` (resolved entries are removed, not marked)
+  - `status`: `open` (a fix is expected) or `accepted` (no fix is planned; a person sets it, with a one-line `accepted_reason`); resolved entries are removed, not marked
   - `conflicting_sources`: array of file paths or convention names
-  - `id`: CON-NNN (sequence never reused)
+  - `id`: `CON-` plus three or more Crockford base-32 characters (`0-9A-HJKMNP-TV-Z`), generated at random, unique among live entries; existing all-digit IDs remain valid
 
 ## Validation
 
 - [ ] Every entry names its conflicting sources
 - [ ] Every entry reads as a state observation, not a fix instruction
 - [ ] Frontmatter entries array matches markdown detail sections
-- [ ] All required fields present (id, summary, severity, status, conflicting_sources)
+- [ ] IDs are unique among live entries
+- [ ] All required fields present (id, summary, severity, status, conflicting_sources), plus `accepted_reason` on an `accepted` entry

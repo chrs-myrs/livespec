@@ -282,7 +282,7 @@ entries: []
 
 # $title
 
-Tracks $tracks. Resolved entries are removed — git history holds the record.
+Tracks $tracks. An entry is removed by the change that resolves it — git history holds the record.
 
 ---
 
@@ -290,6 +290,8 @@ No open entries.
 EOF
 done
 ```
+
+`last_reviewed` is today because an empty registry is fully reviewed; afterwards it moves only on a full review of every entry, never when one is added or removed.
 
 **Recommended** (`conflicts.md`, `gaps.md`) — add when the project is complex enough to accumulate mismatches or coverage gaps. **Optional** (`dependencies.md`, `issues.md`) — add per their criteria: `dependencies` when external deps carry temporal risk no tool tracks; `issues` **only when the project has no external ticketing platform** (otherwise tolerated problems graduate to tickets). Create these with the same frontmatter, changing `type` and the `ID` prefix (`CON-`, `GAP-`, `DEP-`, `ISSUE-`).
 

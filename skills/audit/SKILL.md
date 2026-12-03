@@ -143,7 +143,7 @@ done
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/validate-registries.sh
 ```
 
-Surfaces missing required registries, index↔body drift, work-item-style summaries, and registries unreviewed for 3+ months. "Time to review a stale registry" is a positive maintenance signal, not a failure.
+Surfaces missing required registries, index↔body drift, work-item-style summaries, and registries unreviewed for 3+ months; for a project that has accepted 5.14.0 or later, also malformed or duplicate entry IDs, statuses other than `open`/`accepted`, and `accepted` entries without an `accepted_reason`. "Time to review a stale registry" is a positive maintenance signal, not a failure.
 
 ### Health Report Format
 
@@ -246,6 +246,7 @@ done
 **7. Registry Integrity**
 - Required registries exist (`decisions.md`, `debt.md`, `security.md`)
 - Entry IDs use the correct prefix per type; frontmatter index matches body sections
+- From an accepted 5.14.0: IDs well-formed and unique, statuses `open`/`accepted`, `accepted` entries carry an `accepted_reason`
 - No entry summary reads like a work item; no registry stale (>3 months) without acknowledgement
 - Governed by `specs/features/registry-specs.spec.md`
 

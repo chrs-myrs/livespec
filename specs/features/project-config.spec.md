@@ -47,6 +47,7 @@ auto-generated lock files.
   - `/livespec:init` writes `livespec.version` into `project.yaml`, creating the file when it is absent
   - `/livespec:upgrade` updates `livespec.version` only once the user has accepted the upgrade
   - Recording the version changes nothing else in an existing `project.yaml`
+  - A validator rule introduced by a release applies to a project only once its accepted version reaches that release
   - Upgrade detection reports the accepted version beside every other version signal (vendored `source-version` stamps, the generated agent context, a legacy `.livespec-version`) and flags any that disagree
 
 - [!] Plugin manifests agree with `project.yaml`
@@ -66,3 +67,4 @@ auto-generated lock files.
 - `upgrade-to-v5.sh --detect-only` names the accepted version and every vendored file whose version differs
 - `/livespec:audit validate` reports an ERROR when any disagrees
 - A lock file added to the repository does not trigger a missing-spec finding
+- A project at an earlier accepted version receives no finding from a validator rule introduced later

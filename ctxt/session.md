@@ -201,4 +201,4 @@ Fresh session             # Better context
 *Session completion specialist for LiveSpec v5.13.0*
 *Parent: AGENTS.md*
 
-<!-- livespec-context-sources: sha256:375031d63176dba9f45458844839f128aebffc3f2d3be85f0fa90c8d0b4f84b9 n=99 -->
+<!-- livespec-context-sources: sha256:e0c5ac132bb5aa495f502cad5ea824c2d1dcde26298ac1195700f8541d1a35f3 n=99 -->
